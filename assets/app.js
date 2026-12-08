@@ -53,5 +53,6 @@
  $('#resetFilters').addEventListener('click',()=>{state.category='all';state.query='';state.onlyFavorites=false;$('#searchInput').value='';render();});
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&& !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('#searchInput').focus();}});
  $('#currentYear').textContent=new Date().getFullYear();
+ { const t=$('#catalogTotal'); if(t) t.textContent=`${lessons.length} ${plural(lessons.length,['интерактивный материал','интерактивных материала','интерактивных материалов'])}`; }
  render();
 })();

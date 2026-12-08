@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка — Лабикс</title>
+<link rel="icon" href="./assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="./assets/styles.css">
+<style>
+  body{background:var(--paper)}
+  .adm-head{border-bottom:1px solid var(--line);background:var(--white)}
+  .adm-head .container{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
+  .adm-head h1{font-size:20px;margin:0;letter-spacing:-.03em}
+  .adm-head h1 small{font-size:12px;color:var(--muted);font-weight:600;margin-left:8px}
+  .adm-status{font-size:13px;color:var(--muted)}
+  .adm-status.ok{color:#3e7a4b}.adm-status.err{color:#b23b2e}.adm-status.warn{color:#a8701f}
+  .adm-wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;padding:24px 0 60px}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+  .panel h2{font-size:16px;margin:0 0 12px}
+  .panel + .panel{margin-top:18px}
+  details.panel summary{cursor:pointer;font-weight:800}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--body);margin-bottom:10px}
+  label.f small{font-weight:500;color:var(--muted)}
+  .f input,.f select,.f textarea{border:1px solid #d9d6cb;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink);font-size:14px;line-height:1.4;font-weight:400;font-family:inherit;width:100%;min-width:0}
+  .f input::placeholder,.f textarea::placeholder{color:#b3b1a6}
+  .f textarea{min-height:76px;resize:vertical}
+  .f input:invalid{border-color:#d98b80}
+  .btn{border:1px solid #d7d9cf;background:#fffefa;color:#465546;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700}
+  .btn:hover{background:#f3f0e7}
+  .btn-dark{background:var(--green-deep);border-color:var(--green-deep);color:#fff}.btn-dark:hover{background:#26352a}
+  .btn-danger{color:#b23b2e;border-color:#ecc9c3}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+  .item:hover{border-color:#cfc8b6}
+  .item.is-active{border-color:var(--green);box-shadow:0 0 0 2px #dfe8da}
+  .item .sw{width:22px;height:22px;border-radius:6px}
+  .item b{display:block;font-size:14px}
+  .item span.meta{font-size:12px;color:var(--muted)}
+  .item .ctrl{display:flex;gap:4px}
+  .item .ctrl button{border:1px solid var(--line);background:#fff;border-radius:6px;width:28px;height:28px;padding:0;font-size:13px}
+  .badge{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:#edf2e9;color:#54704f;margin-left:6px;vertical-align:2px}
+  .badge.ext{background:#eef0f7;color:#4d5a86}
+  .badge.changed{background:#fbefd9;color:#9a6418}
+  .sw.tone-pink{background:#f6d9d6}.sw.tone-gold{background:#f4e1b8}.sw.tone-mint{background:#d8e8d6}.sw.tone-lavender{background:#e2dcef}.sw.tone-blue{background:#d6e3ef}
+  .preview-box .lesson-card{max-width:100%}
+  .sticky{position:sticky;top:16px}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .err-list{color:#b23b2e;font-size:13px;margin:8px 0 0;padding-left:18px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .toolbar input[type=search]{border:1px solid #d9d6cb;border-radius:8px;padding:7px 10px;min-width:220px}
+  .cats .catrow{display:grid;grid-template-columns:120px 1fr 30px;gap:6px;margin-bottom:6px}
+  .cats input{border:1px solid #d9d6cb;border-radius:6px;padding:6px 8px}
+  code{background:#f1eadd;padding:1px 5px;border-radius:4px;font-size:12px}
+  @media (max-width:980px){.adm-wrap{grid-template-columns:1fr}.sticky{position:static}}
+</style>
+</head>
+<body>
+<header class="adm-head">
+  <div class="container">
+    <h1>лабикс<span class="brand-period">.</span> админка <small>каталог материалов</small></h1>
+    <div class="row">
+      <span class="adm-status" id="status">Не загружено</span>
+      <a class="btn" href="./index.html" target="_blank" rel="noopener">Открыть сайт ↗</a>
+    </div>
+  </div>
+</header>
+
+<div class="container adm-wrap">
+  <div>
+    <details class="panel" id="connPanel">
+      <summary>Подключение к GitHub</summary>
+      <div style="margin-top:12px">
+        <div class="grid2">
+          <label class="f">Владелец<input id="cfgOwner" value="Alexkol00"></label>
+          <label class="f">Репозиторий<input id="cfgRepo" value="labix"></label>
+        </div>
+        <div class="grid2">
+          <label class="f">Ветка<input id="cfgBranch" value="main"></label>
+          <label class="f">Токен GitHub <small>нужен только для сохранения</small><input id="cfgToken" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+        </div>
+        <label class="row" style="font-size:13px;gap:6px"><input type="checkbox" id="cfgRemember"> Запомнить токен на этом устройстве</label>
+        <p class="hint">Токен: GitHub → Settings → Developer settings → Fine-grained tokens → доступ только к репозиторию <code>labix</code>, право <b>Contents: Read and write</b>. Токен хранится только в этом браузере и отправляется только на api.github.com.</p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-dark" id="btnConnect" type="button">Загрузить каталог из GitHub</button>
+          <button class="btn" id="btnLocal" type="button">Загрузить с сайта (без GitHub)</button>
+          <button class="btn btn-danger" id="btnForget" type="button">Забыть токен</button>
+        </div>
+      </div>
+    </details>
+
+    <section class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0">Материалы <span id="countLbl" class="badge"></span></h2>
+        <div class="row">
+          <input type="search" id="filter" placeholder="Найти в списке…">
+          <button class="btn btn-dark" id="btnNew" type="button">＋ Новый материал</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+      <p class="hint">Порядок в списке = порядок «По подборке» на сайте. Стрелки двигают карточку.</p>
+    </section>
+
+    <details class="panel cats">
+      <summary>Категории (фильтры на главной)</summary>
+      <div id="catList" style="margin-top:12px"></div>
+      <button class="btn" id="btnAddCat" type="button">＋ Категория</button>
+      <p class="hint">Код — латиницей (используется в карточках), название — то, что видят посетители. Категорию «all» удалять нельзя.</p>
+    </details>
+
+    <section class="panel">
+      <h2>Публикация</h2>
+      <label class="f">Комментарий к изменению<input id="commitMsg" placeholder="Например: добавлен урок про рычаг"></label>
+      <div class="row">
+        <button class="btn btn-dark" id="btnSave" type="button">Опубликовать на сайт</button>
+        <button class="btn" id="btnDownload" type="button">Скачать catalog.js</button>
+        <button class="btn btn-danger" id="btnRevert" type="button">Отменить несохранённое</button>
+      </div>
+      <p class="hint" id="saveHint">После публикации GitHub Pages обновляет сайт примерно за 1–2 минуты.</p>
+    </section>
+  </div>
+
+  <aside>
+    <div class="sticky">
+      <section class="panel" id="editor" hidden>
+        <h2 id="edTitle">Материал</h2>
+        <form id="form" novalidate>
+          <label class="f">Название *<input name="title" required maxlength="80"></label>
+          <div class="grid2">
+            <label class="f">Категория *<select name="category" required></select></label>
+            <label class="f">Цвет карточки<select name="tone">
+              <option value="pink">розовый</option><option value="gold">золотой</option><option value="mint">мятный</option><option value="lavender">лавандовый</option><option value="blue">голубой</option>
+            </select></label>
+          </div>
+          <label class="f">Тип материала<input name="type" list="typeList" placeholder="Интерактивный урок"></label>
+          <datalist id="typeList"><option>Интерактивный урок</option><option>Обучающая игра</option><option>Виртуальная мастерская</option><option>Инженерный инструмент</option><option>Урок в слайдах</option><option>Коллекция уроков</option></datalist>
+          <div class="grid2">
+            <label class="f">Символ на карточке<input name="symbol" maxlength="24" placeholder="F = m·a"></label>
+            <label class="f">Подпись под символом<input name="tagline" maxlength="70"></label>
+          </div>
+          <label class="f">Описание *<textarea name="description" required maxlength="260"></textarea></label>
+          <label class="f">Строка внизу карточки<input name="detail" maxlength="60" placeholder="3 лаборатории · 5 вопросов"></label>
+          <label class="f">Ссылка *<small>внешняя https://… или ./lessons/файл.html</small><input name="url" required></label>
+          <div class="row" style="margin:-4px 0 12px">
+            <label class="btn" style="cursor:pointer">Загрузить HTML-урок…<input type="file" id="lessonFile" accept=".html,text/html" hidden></label>
+            <span class="hint" id="fileHint" style="margin:0"></span>
+          </div>
+          <label class="f">ID (латиницей, уникальный)<small>заполняется сам из названия; от него зависит «Избранное» — после публикации лучше не менять</small><input name="id" required pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+          <ul class="err-list" id="formErr" hidden></ul>
+          <div class="row" style="justify-content:space-between;margin-top:8px">
+            <button class="btn btn-danger" id="btnDelete" type="button">Удалить</button>
+            <span class="hint" style="margin:0">Изменения применяются сразу, публикуются кнопкой слева</span>
+          </div>
+        </form>
+      </section>
+      <section class="panel preview-box" id="previewPanel" hidden>
+        <h2>Так карточка выглядит на сайте</h2>
+        <div id="preview"></div>
+      </section>
+      <section class="panel" id="emptyEditor">
+        <h2>Как пользоваться</h2>
+        <ol style="font-size:14px;padding-left:18px;margin:0">
+          <li>Откройте «Подключение к GitHub» и загрузите каталог.</li>
+          <li>Выберите материал в списке или нажмите «Новый материал».</li>
+          <li>Для своего урока нажмите «Загрузить HTML-урок» — файл попадёт в папку <code>lessons/</code>, ссылка заполнится сама.</li>
+          <li>Нажмите «Опубликовать на сайт».</li>
+        </ol>
+        <p class="hint">Без токена можно всё отредактировать и скачать готовый <code>catalog.js</code>, чтобы загрузить его на GitHub вручную.</p>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const LS={cfg:'labix-admin-cfg',token:'labix-admin-token',draft:'labix-admin-draft'};
+const CATALOG_PATH='assets/catalog.js';
+const FIELDS=['id','category','type','symbol','tagline','title','description','detail','url','tone'];
+const TONES=['pink','gold','mint','lavender','blue'];
+
+let lessons=[],categories=[],original='',sha=null,selected=-1,pendingFiles={},source=null;
+
+/* ---------- utils ---------- */
+function setStatus(text,cls){const s=$('#status');s.textContent=text;s.className='adm-status'+(cls?' '+cls:'');}
+function b64encode(str){const bytes=new TextEncoder().encode(str);let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(bin);}
+function b64decode(b64){const bin=atob(b64.replace(/\s/g,''));const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes);}
+const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+function slugify(s){return s.toLowerCase().split('').map(c=>TR[c]??c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'lesson';}
+function uniqueId(base,skip){let id=base,n=2;while(lessons.some((l,i)=>i!==skip&&l.id===id))id=base+'-'+(n++);return id;}
+function cfg(){return{owner:$('#cfgOwner').value.trim(),repo:$('#cfgRepo').value.trim(),branch:$('#cfgBranch').value.trim()||'main',token:$('#cfgToken').value.trim()};}
+function saveCfg(){const c=cfg();try{localStorage.setItem(LS.cfg,JSON.stringify({owner:c.owner,repo:c.repo,branch:c.branch}));if($('#cfgRemember').checked&&c.token)localStorage.setItem(LS.token,c.token);}catch(e){}}
+function loadCfg(){try{const c=JSON.parse(localStorage.getItem(LS.cfg)||'null');if(c){$('#cfgOwner').value=c.owner||'Alexkol00';$('#cfgRepo').value=c.repo||'labix';$('#cfgBranch').value=c.branch||'main';}const t=localStorage.getItem(LS.token);if(t){$('#cfgToken').value=t;$('#cfgRemember').checked=true;}}catch(e){}}
+function saveDraft(){try{localStorage.setItem(LS.draft,JSON.stringify({lessons,categories,base:original,sha}));}catch(e){}}
+function clearDraft(){try{localStorage.removeItem(LS.draft);}catch(e){}}
+
+/* ---------- catalog parse / build ---------- */
+function parseCatalog(text){
+  const win={};
+  // файл каталога — наш собственный, из нашего репозитория
+  new Function('window',text)(win);
+  if(!Array.isArray(win.LABIX_LESSONS))throw new Error('В catalog.js не найден массив LABIX_LESSONS');
+  return{lessons:win.LABIX_LESSONS.map(normalize),categories:Array.isArray(win.LABIX_CATEGORIES)?win.LABIX_CATEGORIES.map(c=>({id:String(c.id),name:String(c.name)})):[{id:'all',name:'Все материалы'}]};
+}
+function normalize(x){const o={};FIELDS.forEach(k=>o[k]=x[k]==null?'':String(x[k]));if(!TONES.includes(o.tone))o.tone='mint';return o;}
+function buildCatalog(){
+  const cats=categories.filter(c=>c.id!=='all').map(c=>c.id).join(' | ');
+  const L=lessons.map(l=>'  '+JSON.stringify(Object.fromEntries(FIELDS.map(k=>[k,l[k]])))).join(',\n');
+  const C=categories.map(c=>'  '+JSON.stringify(c)).join(',\n');
+  return `// Каталог материалов Лабикса.\n// Редактируйте через admin.html или вручную (порядок = порядок «По подборке»).\n// category: ${cats}\n// tone: ${TONES.join(' | ')}\nwindow.LABIX_LESSONS = [\n${L}\n];\nwindow.LABIX_CATEGORIES = [\n${C}\n];\n`;
+}
+function isDirty(){return original!==''&&(buildCatalog()!==original||Object.keys(pendingFiles).length>0);}
+function origLessonMap(){try{return new Map(parseCatalog(original).lessons.map(l=>[l.id,JSON.stringify(l)]));}catch(e){return new Map();}}
+
+/* ---------- GitHub API ---------- */
+async function gh(path,opts={}){
+  const c=cfg();
+  const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(c.token)headers.Authorization='Bearer '+c.token;
+  if(opts.body)headers['Content-Type']='application/json';
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/${path}`,{...opts,headers});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok){const msg={401:'Токен не подходит или просрочен',403:'Нет прав (у токена нужен доступ Contents: Read and write) или превышен лимит запросов',404:'Не найдено: проверьте владельца, репозиторий, ветку',409:'Файл изменился на GitHub — загрузите каталог заново',422:'GitHub отклонил запрос'}[r.status]||('Ошибка GitHub '+r.status);throw new Error(msg+(data.message?` (${data.message})`:''));}
+  return data;
+}
+async function getFile(path){const c=cfg();return gh(`contents/${path}?ref=${encodeURIComponent(c.branch)}`);}
+async function putFile(path,content,message,fileSha){const c=cfg();const body={message,content:b64encode(content),branch:c.branch};if(fileSha)body.sha=fileSha;return gh(`contents/${path}`,{method:'PUT',body:JSON.stringify(body)});}
+
+/* ---------- loading ---------- */
+function applyLoaded(text,fileSha,src){
+  const parsed=parseCatalog(text);
+  lessons=parsed.lessons;categories=parsed.categories;sha=fileSha;source=src;pendingFiles={};
+  original=buildCatalog(); // нормализованный вид — чтобы «есть изменения» считалось честно
+  selected=-1;
+  // черновик от прошлого раза
+  try{const d=JSON.parse(localStorage.getItem(LS.draft)||'null');
+    if(d&&d.base===original&&Array.isArray(d.lessons)&&confirm('Найдены неопубликованные изменения с прошлого раза. Восстановить?')){lessons=d.lessons.map(normalize);categories=d.categories;}
+  }catch(e){}
+  renderAll();
+}
+async function loadFromGitHub(){
+  saveCfg();setStatus('Загружаю…');
+  try{const f=await getFile(CATALOG_PATH);applyLoaded(b64decode(f.content),f.sha,'github');setStatus('Загружено из GitHub · '+cfg().repo,'ok');$('#connPanel').open=false;}
+  catch(e){setStatus(e.message,'err');}
+}
+async function loadFromSite(){
+  setStatus('Загружаю…');
+  try{const r=await fetch('./assets/catalog.js?'+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);applyLoaded(await r.text(),null,'site');setStatus('Загружено с сайта (публикация — через GitHub или «Скачать catalog.js»)','warn');}
+  catch(e){
+    // при открытии файла с диска fetch не работает — берём уже подключённый скрипт
+    const s=document.createElement('script');s.src='./assets/catalog.js?'+Date.now();
+    s.onload=()=>{lessons=(window.LABIX_LESSONS||[]).map(normalize);categories=(window.LABIX_CATEGORIES||[]).map(c=>({id:c.id,name:c.name}));original=buildCatalog();sha=null;source='site';selected=-1;renderAll();setStatus('Загружено локально','warn');};
+    s.onerror=()=>setStatus('Не удалось прочитать assets/catalog.js','err');document.head.append(s);
+  }
+}
+
+/* ---------- rendering ---------- */
+function catName(id){return categories.find(c=>c.id===id)?.name||id;}
+function renderList(){
+  const q=$('#filter').value.trim().toLowerCase();const list=$('#list');list.replaceChildren();
+  const om=origLessonMap();
+  lessons.forEach((l,i)=>{
+    if(q&&!(l.title+' '+l.description+' '+l.id).toLowerCase().includes(q))return;
+    const el=document.createElement('div');el.className='item'+(i===selected?' is-active':'');el.dataset.i=i;
+    const sw=document.createElement('span');sw.className='sw tone-'+l.tone;
+    const mid=document.createElement('div');const b=document.createElement('b');b.textContent=l.title||'(без названия)';
+    const ext=/^https?:\/\//.test(l.url);const bd=document.createElement('span');bd.className='badge'+(ext?' ext':'');bd.textContent=ext?'внешний':'на сайте';b.append(bd);
+    const was=om.get(l.id);if(!was||was!==JSON.stringify(l)){const ch=document.createElement('span');ch.className='badge changed';ch.textContent=was?'изменён':'новый';b.append(ch);}
+    const meta=document.createElement('span');meta.className='meta';meta.textContent=catName(l.category)+' · '+(l.type||'—');mid.append(b,meta);
+    const ctrl=document.createElement('div');ctrl.className='ctrl';
+    [['↑',-1,'Выше'],['↓',1,'Ниже']].forEach(([t,d,lab])=>{const bt=document.createElement('button');bt.type='button';bt.textContent=t;bt.title=lab;bt.setAttribute('aria-label',lab+': '+l.title);bt.disabled=(i+d<0||i+d>=lessons.length);bt.addEventListener('click',ev=>{ev.stopPropagation();move(i,d);});ctrl.append(bt);});
+    el.append(sw,mid,ctrl);el.addEventListener('click',()=>select(i));list.append(el);
+  });
+  $('#countLbl').textContent=lessons.length;
+}
+function renderCats(){
+  const box=$('#catList');box.replaceChildren();
+  categories.forEach((c,i)=>{const row=document.createElement('div');row.className='catrow';
+    const id=document.createElement('input');id.value=c.id;id.disabled=c.id==='all';id.setAttribute('aria-label','Код категории');
+    const nm=document.createElement('input');nm.value=c.name;nm.setAttribute('aria-label','Название категории');
+    const del=document.createElement('button');del.type='button';del.className='btn btn-danger';del.textContent='×';del.disabled=c.id==='all';del.title='Удалить';
+    id.addEventListener('change',()=>{const old=c.id,nw=slugify(id.value);if(!nw||categories.some(x=>x!==c&&x.id===nw)){id.value=old;return;}c.id=nw;id.value=nw;lessons.forEach(l=>{if(l.category===old)l.category=nw;});changed();});
+    nm.addEventListener('input',()=>{c.name=nm.value;changed(false);});
+    del.addEventListener('click',()=>{const used=lessons.filter(l=>l.category===c.id).length;if(used){alert(`В категории ${used} материал(ов). Сначала переведите их в другую категорию.`);return;}categories.splice(i,1);changed();});
+    row.append(id,nm,del);box.append(row);});
+  const sel=$('#form').elements.category;const cur=sel.value;sel.replaceChildren();
+  categories.filter(c=>c.id!=='all').forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.append(o);});sel.value=cur;
+}
+function renderPreview(){
+  const box=$('#preview');box.replaceChildren();const l=lessons[selected];if(!l)return;
+  const card=document.createElement('article');card.className='lesson-card';
+  const top=document.createElement('div');top.className='card-art tone-'+l.tone;
+  const t=document.createElement('span');t.className='card-type';t.textContent=l.type;
+  const h=document.createElement('span');h.className='card-heart';h.textContent='♡';
+  const s=document.createElement('span');s.className='card-symbol';s.textContent=l.symbol;
+  const tg=document.createElement('span');tg.className='card-tagline';tg.textContent=l.tagline;top.append(t,h,s,tg);
+  const body=document.createElement('div');body.className='card-body';
+  const cat=document.createElement('span');cat.className='card-category';cat.textContent=catName(l.category);
+  const h3=document.createElement('h3');h3.textContent=l.title;const p=document.createElement('p');p.textContent=l.description;
+  const bottom=document.createElement('div');bottom.className='card-bottom';const d=document.createElement('span');d.className='card-detail';d.textContent=l.detail;
+  const a=document.createElement('a');a.className='card-link';a.textContent='Открыть ↗';a.href=l.url||'#';a.target='_blank';a.rel='noopener noreferrer';
+  bottom.append(d,a);body.append(cat,h3,p,bottom);card.append(top,body);box.append(card);
+}
+function fillForm(){
+  const l=lessons[selected],f=$('#form');const show=!!l;
+  $('#editor').hidden=!show;$('#previewPanel').hidden=!show;$('#emptyEditor').hidden=show;if(!l)return;
+  FIELDS.forEach(k=>{if(f.elements[k])f.elements[k].value=l[k];});
+  $('#edTitle').textContent=l.title||'Новый материал';$('#fileHint').textContent=pendingFiles[l.url]?'Файл будет загружен при публикации':'';
+  validate();renderPreview();
+}
+function renderButtons(){
+  const dirty=isDirty();
+  $('#btnSave').disabled=!dirty||!original;$('#btnRevert').disabled=!dirty;$('#btnDownload').disabled=!original;$('#btnNew').disabled=!original;
+  $('#saveHint').textContent=dirty?`Есть неопубликованные изменения${Object.keys(pendingFiles).length?` + файлов к загрузке: ${Object.keys(pendingFiles).length}`:''}.`:'Изменений нет. После публикации GitHub Pages обновляет сайт примерно за 1–2 минуты.';
+}
+function renderAll(){renderCats();renderList();fillForm();renderButtons();}
+function changed(full=true){saveDraft();if(full)renderCats();renderList();renderButtons();renderPreview();}
+
+/* ---------- actions ---------- */
+function select(i){selected=i;renderList();fillForm();}
+function move(i,d){const j=i+d;if(j<0||j>=lessons.length)return;[lessons[i],lessons[j]]=[lessons[j],lessons[i]];if(selected===i)selected=j;else if(selected===j)selected=i;changed(false);}
+function validate(){
+  const l=lessons[selected];if(!l)return[];const errs=[];
+  if(!l.title.trim())errs.push('Нужно название');
+  if(!l.description.trim())errs.push('Нужно описание');
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(l.id))errs.push('ID: только строчная латиница, цифры и дефис');
+  if(lessons.some((x,i)=>i!==selected&&x.id===l.id))errs.push('Такой ID уже есть');
+  if(!/^(https:\/\/|\.\/)/.test(l.url))errs.push('Ссылка должна начинаться с https:// или ./');
+  if(!categories.some(c=>c.id===l.category))errs.push('Выберите категорию');
+  const ul=$('#formErr');ul.replaceChildren();errs.forEach(e=>{const li=document.createElement('li');li.textContent=e;ul.append(li);});ul.hidden=!errs.length;
+  return errs;
+}
+function allErrors(){const out=[];const keep=selected;lessons.forEach((l,i)=>{selected=i;validate().forEach(e=>out.push(`«${l.title||l.id}»: ${e}`));});selected=keep;validate();return out;}
+
+$('#form').addEventListener('input',e=>{
+  const l=lessons[selected];if(!l||!e.target.name)return;
+  const k=e.target.name;l[k]=e.target.value;
+  if(k==='title'&&l._autoId){l.id=uniqueId(slugify(l.title),selected);$('#form').elements.id.value=l.id;}
+  if(k==='id'){delete l._autoId;}
+  $('#edTitle').textContent=l.title||'Новый материал';validate();changed(false);
+});
+$('#form').addEventListener('change',e=>{if(e.target.name==='category'||e.target.name==='tone')changed(false);});
+$('#btnNew').addEventListener('click',()=>{
+  const cat=categories.find(c=>c.id!=='all')?.id||'math';
+  const l={id:uniqueId('new-lesson',-1),category:cat,type:'Интерактивный урок',symbol:'',tagline:'',title:'',description:'',detail:'',url:'',tone:'mint',_autoId:true};
+  lessons.unshift(l);selected=0;$('#filter').value='';changed(false);fillForm();$('#form').elements.title.focus();
+});
+$('#btnDelete').addEventListener('click',()=>{const l=lessons[selected];if(!l)return;if(!confirm(`Удалить «${l.title||l.id}» из каталога?\n(Сам файл урока, если он есть, останется на сайте.)`))return;if(pendingFiles[l.url])delete pendingFiles[l.url];lessons.splice(selected,1);selected=-1;changed(false);fillForm();});
+$('#btnAddCat').addEventListener('click',()=>{const name=prompt('Название категории (как увидят посетители):');if(!name)return;const id=prompt('Код латиницей (например, chemistry):',slugify(name));if(!id)return;const sid=slugify(id);if(categories.some(c=>c.id===sid)){alert('Такой код уже есть');return;}categories.push({id:sid,name:name.trim()});changed();});
+$('#filter').addEventListener('input',renderList);
+$('#lessonFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';const l=lessons[selected];if(!file||!l)return;
+  if(file.size>2e6){alert('Файл больше 2 МБ — проверьте, нет ли в нём встроенных картинок.');return;}
+  const text=await file.text();
+  let name=slugify(file.name.replace(/\.html?$/i,''))+'.html';
+  const url='./lessons/'+name;
+  if(pendingFiles[l.url]&&l.url!==url)delete pendingFiles[l.url];
+  pendingFiles[url]=text;l.url=url;
+  // подсказываем заполнить пустые поля из самого файла
+  const doc=new DOMParser().parseFromString(text,'text/html');
+  const t=(doc.querySelector('title')?.textContent||'').replace(/\s*[—-]\s*Лабикс\s*$/,'').trim();
+  const d=doc.querySelector('meta[name=description]')?.content||'';
+  if(!l.title&&t){l.title=t;if(l._autoId)l.id=uniqueId(slugify(t),selected);}
+  if(!l.description&&d)l.description=d;
+  if(!/\.\.\/assets\/styles\.css/.test(text))$('#fileHint').textContent='Файл будет загружен. В нём нет ссылки на ../assets/styles.css — оформление может отличаться от сайта.';
+  fillForm();if(!$('#fileHint').textContent)$('#fileHint').textContent='Файл будет загружен при публикации';changed(false);
+});
+$('#btnRevert').addEventListener('click',()=>{if(!confirm('Отменить все неопубликованные изменения?'))return;const p=parseCatalog(original);lessons=p.lessons;categories=p.categories;pendingFiles={};selected=-1;clearDraft();renderAll();});
+$('#btnDownload').addEventListener('click',()=>{const blob=new Blob([buildCatalog()],{type:'text/javascript'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='catalog.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+$('#btnSave').addEventListener('click',async()=>{
+  const errs=allErrors();if(errs.length){alert('Исправьте ошибки:\n\n'+errs.join('\n'));return;}
+  const c=cfg();if(!c.token){$('#connPanel').open=true;$('#cfgToken').focus();setStatus('Для публикации нужен токен GitHub','warn');return;}
+  saveCfg();
+  const msg=$('#commitMsg').value.trim()||'Обновлён каталог через админку';
+  $('#btnSave').disabled=true;
+  try{
+    if(source!=='github'||!sha){setStatus('Сверяю с GitHub…');const f=await getFile(CATALOG_PATH);sha=f.sha;if(buildCatalogFrom(b64decode(f.content))!==original&&!confirm('Каталог на GitHub отличается от загруженного. Всё равно перезаписать?'))throw new Error('Публикация отменена');}
+    for(const [url,text] of Object.entries(pendingFiles)){
+      const path=url.replace(/^\.\//,'');setStatus('Загружаю '+path+'…');
+      let fsha=null;try{fsha=(await getFile(path)).sha;if(!confirm(`Файл ${path} уже есть на сайте. Заменить?`))continue;}catch(e){if(!/Не найдено/.test(e.message))throw e;}
+      await putFile(path,text,msg+` (${path})`,fsha);delete pendingFiles[url];
+    }
+    setStatus('Сохраняю каталог…');
+    const res=await putFile(CATALOG_PATH,buildCatalog(),msg,sha);
+    sha=res.content.sha;source='github';original=buildCatalog();clearDraft();$('#commitMsg').value='';
+    renderList();renderButtons();setStatus('Опубликовано ✓ Сайт обновится через 1–2 минуты','ok');
+  }catch(e){setStatus(e.message,'err');}
+  finally{renderButtons();}
+});
+function buildCatalogFrom(text){const keepL=lessons,keepC=categories;try{const p=parseCatalog(text);lessons=p.lessons;categories=p.categories;return buildCatalog();}finally{lessons=keepL;categories=keepC;}}
+$('#btnConnect').addEventListener('click',loadFromGitHub);
+$('#btnLocal').addEventListener('click',loadFromSite);
+$('#btnForget').addEventListener('click',()=>{try{localStorage.removeItem(LS.token);}catch(e){}$('#cfgToken').value='';$('#cfgRemember').checked=false;setStatus('Токен удалён с устройства');});
+window.addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue='';}});
+
+loadCfg();renderButtons();
+// сразу пробуем загрузить из GitHub (публичный репозиторий читается без токена)
+if(location.protocol==='file:')loadFromSite();else loadFromGitHub();
+})();
+</script>
+</body>
+</html>
