@@ -3,6 +3,7 @@
 // category: math | electricity | mechanics | engineering | coding | space
 // tone: pink | gold | mint | lavender | blue
 window.LABIX_LESSONS = [
+  {"id":"python-turtle","category":"coding","type":"Интерактивный урок","symbol":"Python","tagline":"","title":" Python turtle","description":"Обучающий урок по программированию на языке Python","detail":"","url":"https://maleskz-arch.github.io/-turtlestudy/","tone":"mint"},
   {"id":"kalkulyator-rezistorov","category":"electricity","type":"Интерактивный урок","symbol":"","tagline":"","title":"Калькулятор резисторов ","description":"Что говорят полоски на резисторе?","detail":"","url":"https://alexkol00.github.io/rezistor/","tone":"mint"},
   {"id":"pod-kakim-uglom-brosit-dalshe-vseh","category":"mechanics","type":"Интерактивный урок","symbol":"","tagline":"","title":"Под каким углом бросить дальше всех?","description":"Мяч, ядро, струя воды из шланга летят по одной и той же кривой — параболе. Запустите снаряд на Земле и на Луне, проверьте формулы и научитесь попадать в цель расчётом, а не наугад.","detail":"","url":"https://alexkol00.github.io/brosok/","tone":"mint"},
   {"id":"density","category":"mechanics","type":"Интерактивный урок","symbol":"ρ = m / V","tagline":"Почему одинаковые кубики весят по-разному?","title":"Плотность вещества","description":"Сравните массу и объём, рассчитайте плотность и узнайте, почему большой предмет не всегда тяжелее маленького.","detail":"3 лаборатории · 5 вопросов","url":"./lessons/density.html","tone":"mint"},
